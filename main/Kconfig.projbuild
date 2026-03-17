@@ -1,4 +1,16 @@
 
+choice CM_DISPLAY_TYPE
+    prompt "Display type"
+    help
+        Select the physical display connected to the board.
+    default CM_DISPLAY_TFT
+
+    config CM_DISPLAY_TFT
+        bool "TFT ST7735S (128x128, original)"
+    config CM_DISPLAY_EINK
+        bool "E-ink SSD1681 (WeAct 1.54\", 200x200)"
+endchoice
+
 choice CM_BUILD_EXAMPLE
     prompt "Examples"
     help

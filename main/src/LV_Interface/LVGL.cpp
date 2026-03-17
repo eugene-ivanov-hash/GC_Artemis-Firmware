@@ -10,8 +10,8 @@ LVGL::LVGL(Display& display) : Threaded("LVGL", 8 * 1024, 6, 1), display(display
 	lv_disp_draw_buf_init(&lvDrawBuf, drawBuffer, nullptr, sizeof(drawBuffer) / 2);
 
 	lv_disp_drv_init(&lvDispDrv);
-	lvDispDrv.hor_res = 128;
-	lvDispDrv.ver_res = 128;
+	lvDispDrv.hor_res = Display::Width;
+	lvDispDrv.ver_res = Display::Height;
 	lvDispDrv.flush_cb = flush;
 	lvDispDrv.draw_buf = &lvDrawBuf;
 	lvDispDrv.user_data = this;
@@ -24,7 +24,7 @@ LVGL::~LVGL(){
 
 void LVGL::flush(lv_disp_drv_t* dispDrv, const lv_area_t* area, lv_color_t* pixels){
 	auto lvgl = static_cast<LVGL*>(dispDrv->user_data);
-	auto lgfx = lvgl->display.getLGFX();
+	auto& lgfx = lvgl->display.getLGFX();
 
 	auto x = area->x1;
 	auto y = area->y1;
@@ -33,6 +33,14 @@ void LVGL::flush(lv_disp_drv_t* dispDrv, const lv_area_t* area, lv_color_t* pixe
 	auto data = &pixels->full;
 
 	lgfx.pushImage(x, y, w, h, data);
+
+#ifdef CONFIG_CM_DISPLAY_EINK
+	// Trigger e-ink physical refresh only after all dirty regions have been rendered
+	if(lv_disp_flush_is_last(dispDrv)){
+		lgfx.display();
+		lgfx.waitDisplay();
+	}
+#endif
 
 	lv_disp_flush_ready(dispDrv);
 }

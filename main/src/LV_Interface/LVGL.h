@@ -24,8 +24,10 @@ public:
 private:
 	Display& display;
 
-	static constexpr uint8_t Rows = 32;
-	uint8_t drawBuffer[2*128*Rows];
+	// Buffer holds Display::Width * Rows pixels at 2 bytes/pixel (RGB565).
+	// E-ink: 200 px wide, 10-row strips. TFT: 128 px wide, 32-row strips.
+	static constexpr uint16_t BufRows = Display::Width == 200 ? 10 : 32;
+	uint8_t drawBuffer[2 * Display::Width * BufRows];
 
 	lv_disp_draw_buf_t lvDrawBuf;
 	lv_disp_drv_t lvDispDrv;

@@ -31,6 +31,8 @@ enum class Pin : uint8_t {
 	Pwdn,
 	Imu_int1,
 	Imu_int2,
+	EinkCs,
+	EinkBusy,
 	Led_1,
 	Led_2,
 	Led_3,
